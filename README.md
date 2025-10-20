@@ -13,9 +13,17 @@ Initially inspired by [albumentations](https://github.com/albumentations-team/al
 
 # Installation
 
+Choose the OpenCV build that matches your environment:
+
 ```sh
-pip install volumentations-3D
+# Full OpenCV with GUI/backends
+pip install "volumentations-3D[opencv]"
+
+# Headless build (no GUI dependencies)
+pip install "volumentations-3D[opencv-headless]"
 ```
+
+If OpenCV is already installed in your environment, a plain `pip install volumentations-3D` is still supported.
 
 # Simple Example
 
