@@ -15,7 +15,10 @@ setup(
     install_requires=[
         'scikit-image',
         'scipy',
-        'opencv-python',
         "numpy",
     ],
+    extras_require={
+        'opencv': ['opencv-python>=4.7.0.72'],
+        'opencv-headless': ['opencv-python-headless>=4.7.0.72'],
+    },
 )
