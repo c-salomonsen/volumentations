@@ -197,6 +197,11 @@ def gaussian_noise(img, gauss):
     return img + gauss
 
 
+def poisson_noise(img, poisson):
+    img = img.astype("float32")
+    return img + poisson
+
+
 def resize(img, new_shape, interpolation=1, resize_type=0):
     """
     img: [H, W, D, C] or [H, W, D]

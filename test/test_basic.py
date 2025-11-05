@@ -15,6 +15,7 @@ augmentations = [
     Flip,
     Float,
     GaussianNoise,
+    PoissonNoise,
     GlassBlur,
     GridDistortion,
     GridDropout,

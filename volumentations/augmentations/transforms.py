@@ -111,6 +111,22 @@ class GaussianNoise(Transform):
         return {"gauss": gauss}
 
 
+class PoissonNoise(Transform):
+    def __init__(self, scale=1.0, always_apply=False, p=0.5):
+        super().__init__(always_apply, p)
+        self.scale = scale
+
+    def apply(self, img):
+        return F.poisson_noise(img, scale=self.scale)
+
+    def get_params(self, **data):
+        image = data["image"]
+
+        noise_lambda = image * self.scale
+        poisson_noise = poisson(noise_lambda).astype("float32") - noise_lambda
+        return {"poisson": poisson_noise}
+
+
 class Resize(DualTransform):
     def __init__(self, shape, interpolation=1, resize_type=1, always_apply=False, p=1):
         super().__init__(always_apply, p)

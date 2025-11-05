@@ -75,3 +75,12 @@ def normal(
     if random_state is None:
         random_state = get_random_state()
     return random_state.normal(loc, scale, size)
+
+def poisson(
+    lam: NumType,
+    size: Optional[Size] = None,
+    random_state: Optional[np.random.RandomState] = None,
+) -> Any:
+    if random_state is None:
+        random_state = get_random_state()
+    return random_state.poisson(lam, size)
