@@ -25,6 +25,18 @@ pip install "volumentations-3D[opencv-headless]"
 
 If OpenCV is already installed in your environment, a plain `pip install volumentations-3D` is still supported.
 
+# Development
+
+This repository uses `uv` for dependency and environment management.
+
+```sh
+uv sync
+uv run pytest
+uv run flake8 ./volumentations --count --select=E9,F63,F7,F82 --show-source --statistics
+```
+
+`uv sync` installs the default `dev` dependency group, including `opencv-python-headless`, so the test suite works without extra flags. Update the lockfile with `uv lock` after changing dependencies.
+
 # Simple Example
 
 ```python
