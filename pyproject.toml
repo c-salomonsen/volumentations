@@ -1,6 +1,6 @@
 [project]
 name = "volumentations-3d"
-version = "1.0.4.post3"
+version = "1.1.0"
 description = "Library for 3D augmentations"
 readme = "README.md"
 requires-python = ">=3.9, <3.13"
@@ -37,3 +37,9 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 include = ["volumentations*"]
+
+[[tool.uv.index]]
+name = "salodev"
+url = "https://pypi.salodev.no/simple/"
+publish-url = "https://pypi.salodev.no/"
+explicit = true
