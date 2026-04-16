@@ -14,8 +14,14 @@ packages = [{include = "volumentations"}]
 
 [tool.poetry.dependencies]
 python = ">=3.9, <3.13"
-scikit-image = ">=0.20.0"
-numpy = ">2"
+scikit-image = [
+    {version = ">=0.20.0,<0.23.0", python = ">=3.9,<3.10"},
+    {version = ">=0.23.2", python = ">=3.10,<3.13"},
+]
+numpy = [
+    {version = ">=1.23,<2", python = ">=3.9,<3.10"},
+    {version = ">=1.23,<3", python = ">=3.10,<3.13"},
+]
 opencv-python = {version = ">=4.7.0.72", optional = true}
 opencv-python-headless = {version = ">=4.7.0.72", optional = true}
 

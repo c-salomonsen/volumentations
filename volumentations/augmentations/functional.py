@@ -89,12 +89,36 @@ def preserve_shape(func):
 
     return wrapped_function
 
+
+def _restore_dtype(result, input_dtype, interpolation):
+    input_dtype = np.dtype(input_dtype)
+    result = np.asarray(result)
+
+    if np.issubdtype(result.dtype, np.floating):
+        result = np.nan_to_num(result, copy=False)
+
+    if input_dtype == np.dtype(bool):
+        return result > 0.5
+
+    if interpolation == 0 and np.issubdtype(input_dtype, np.integer):
+        result = np.rint(result)
+
+    return result.astype(input_dtype, copy=False)
+
 def rotate2d(img, angle, axes=(0,1), reshape=False, interpolation=1, border_mode='reflect', value=0):
-    return sci.rotate(img, angle, axes, reshape=reshape, order=interpolation, mode=border_mode, cval=value)
+    return _restore_dtype(
+        sci.rotate(img, angle, axes, reshape=reshape, order=interpolation, mode=border_mode, cval=value),
+        img.dtype,
+        interpolation,
+    )
 
 
 def shift(img, shift, interpolation=1, border_mode='reflect', value=0):
-    return sci.shift(img, shift, order=interpolation, mode=border_mode, cval=value)
+    return _restore_dtype(
+        sci.shift(img, shift, order=interpolation, mode=border_mode, cval=value),
+        img.dtype,
+        interpolation,
+    )
 
 
 def crop(img, x1, y1, z1, x2, y2, z2):
@@ -213,6 +237,7 @@ def resize(img, new_shape, interpolation=1, resize_type=0):
             mode='reflect',
             cval=0,
             clip=True,
+            preserve_range=True,
             anti_aliasing=False
         )
     else:
@@ -229,7 +254,7 @@ def resize(img, new_shape, interpolation=1, resize_type=0):
         else:
             new_img = zoom(img.copy(), shp, order=interpolation)
 
-    return new_img
+    return _restore_dtype(new_img, img.dtype, interpolation)
 
 
 def rescale(img, scale, interpolation=1):
@@ -237,8 +262,13 @@ def rescale(img, scale, interpolation=1):
     img: [H, W, D, C] or [H, W, D]
     scale: scalar float
     """
-    return skt.rescale(img, scale, order=interpolation, mode='reflect', cval=0,
-                       clip=True, channel_axis=-1, anti_aliasing=False)
+    channel_axis = -1 if len(img.shape) == 4 else None
+    return _restore_dtype(
+        skt.rescale(img, scale, order=interpolation, mode='reflect', cval=0,
+                    clip=True, preserve_range=True, channel_axis=channel_axis, anti_aliasing=False),
+        img.dtype,
+        interpolation,
+    )
     """
     shape = [int(scale * i) for i in img.shape[:3]]
     return resize(img, shape, interpolation)
@@ -342,9 +372,9 @@ def elastic_transform(img, sigmas, alphas, interpolation=1, border_mode='reflect
         res = []
         for channel in range(num_channels):
             res.append(map_coordinates(img[:,:,:,channel], coords, order=interpolation, mode=border_mode, cval=value))
-        return np.stack(res, -1)
+        return _restore_dtype(np.stack(res, -1), img.dtype, interpolation)
     else:
-        return map_coordinates(img, coords, order=interpolation, mode=border_mode, cval=value)
+        return _restore_dtype(map_coordinates(img, coords, order=interpolation, mode=border_mode, cval=value), img.dtype, interpolation)
 
 
 def generate_coords(shape):
@@ -400,9 +430,9 @@ def rotate3d(img, x, y, z, interpolation=1, border_mode='reflect', value=0):
         res = []
         for channel in range(num_channels):
             res.append(map_coordinates(img[:,:,:,channel], coords, order=interpolation, mode=border_mode, cval=value))
-        return np.stack(res, -1)
+        return _restore_dtype(np.stack(res, -1), img.dtype, interpolation)
     else:
-        return map_coordinates(img, coords, order=interpolation, mode=border_mode, cval=value)
+        return _restore_dtype(map_coordinates(img, coords, order=interpolation, mode=border_mode, cval=value), img.dtype, interpolation)
 
 
 def rotate_coords(coords, angle_x, angle_y, angle_z):
@@ -447,9 +477,9 @@ def rescale_warp(img, scale, interpolation=1, border_mode='reflect', value=0):
         res = []
         for channel in range(num_channels):
             res.append(map_coordinates(img[:,:,:,channel], coords, order=interpolation, mode=border_mode, cval=value))
-        return np.stack(res, -1)
+        return _restore_dtype(np.stack(res, -1), img.dtype, interpolation)
     else:
-        return map_coordinates(img, coords, order=interpolation, mode=border_mode, cval=value)
+        return _restore_dtype(map_coordinates(img, coords, order=interpolation, mode=border_mode, cval=value), img.dtype, interpolation)
 
 
 def scale_coords(coords, scale):
@@ -759,12 +789,12 @@ def downscale(img, scale, interpolation=cv2.INTER_NEAREST):
 
 
     downscaled = skt.resize(img, shape_down, order=interpolation, mode='reflect',
-                            cval=0, clip=True, anti_aliasing=False)
+                            cval=0, clip=True, preserve_range=True, anti_aliasing=False)
     upscaled = skt.resize(downscaled, shape_org, order=interpolation, mode='reflect',
-                            cval=0, clip=True, anti_aliasing=False)
+                            cval=0, clip=True, preserve_range=True, anti_aliasing=False)
     if need_cast:
         upscaled = from_float(np.clip(upscaled, 0, 1), dtype=np.dtype("uint8"))
-    return upscaled
+    return _restore_dtype(upscaled, img.dtype, interpolation)
 
 def glass_blur(img, sigma, max_delta, iterations, dxy, mode):
     x = cv2.GaussianBlur(np.array(img), sigmaX=sigma, ksize=(0, 0))

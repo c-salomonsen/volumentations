@@ -38,12 +38,26 @@ import random
 from ..augmentations import transforms as T
 
 
+def _normalize_targets(targets):
+    if len(targets) == 1:
+        image_targets = list(targets[0])
+        mask_targets = []
+
+        if "mask" in image_targets:
+            image_targets = [name for name in image_targets if name != "mask"]
+            mask_targets.append("mask")
+
+        return [image_targets, mask_targets]
+
+    return targets
+
+
 class Compose:
     def __init__(self, transforms, p=1.0, targets=[['image'],['mask']]):
         assert 0 <= p <= 1
         self.transforms = [T.Float(always_apply=True)] + transforms + [T.Contiguous(always_apply=True)]
         self.p = p
-        self.targets = targets
+        self.targets = _normalize_targets(targets)
 
     def get_always_apply_transforms(self):
         res = []
@@ -68,7 +82,7 @@ class ComposeChoice:
         self.transforms = transforms
         self.p = p
         self.n = n
-        self.targets = targets
+        self.targets = _normalize_targets(targets)
 
     def __call__(self, **data):
         if random.random() > self.p:

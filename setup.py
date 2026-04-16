@@ -13,9 +13,11 @@ setup(
     long_description='Library for 3D augmentations. Inspired by albumentations.'
                      'More details: https://github.com/ZFTurbo/volumentations',
     install_requires=[
-        'scikit-image',
+        'scikit-image>=0.20.0,<0.23.0; python_version < "3.10"',
+        'scikit-image>=0.23.2; python_version >= "3.10"',
         'scipy',
-        "numpy",
+        'numpy>=1.23,<2; python_version < "3.10"',
+        'numpy>=1.23,<3; python_version >= "3.10"',
     ],
     extras_require={
         'opencv': ['opencv-python>=4.7.0.72'],
